@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bean & Story — Cafenea Cluj-Napoca</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Nunito:wght@300;400;600;700;800&family=Sacramento&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #2c1810;
+      --surface:   #3d2316;
+      --surface2:  #4e2e1a;
+      --caramel:   #8b5e3c;
+      --caramel2:  #a8764e;
+      --light:     #f5e6d3;
+      --lighter:   #fff8f0;
+      --white:     #ffffff;
+      --text-muted:#c4a882;
+      --shadow:    rgba(0,0,0,0.5);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--light);
+      overflow-x: hidden;
+    }
+
+    /* ─── DEMO BANNER ─────────────────────────────── */
+    #demo-banner {
+      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      color: white;
+      text-align: center;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-family: sans-serif;
+      position: sticky;
+      top: 0;
+      z-index: 99999;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    /* ─── NAV ─────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 40px;
+      left: 0; right: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      transition: background 0.4s, padding 0.4s, box-shadow 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(28, 14, 8, 0.97);
+      padding: 12px 48px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.6);
+    }
+    .nav-logo {
+      font-family: 'Abril Fatface', serif;
+      font-size: 1.7rem;
+      color: var(--light);
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--caramel2); }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--light);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--caramel2);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--caramel2); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--caramel);
+      color: var(--lighter) !important;
+      padding: 10px 22px;
+      border-radius: 50px;
+      transition: background 0.3s, transform 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--caramel2) !important; transform: translateY(-2px); }
+    .nav-cta::after { display: none !important; }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      width: 26px; height: 2px;
+      background: var(--light);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* ─── HERO ────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      background: linear-gradient(160deg, #1a0900 0%, #3d1f0a 60%, #2c1810 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 160px 64px 80px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-left::after {
+      content: '';
+      position: absolute;
+      top: 0; right: -60px;
+      width: 120px; height: 100%;
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%);
+      z-index: 1;
+    }
+    .hero-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--caramel2);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.1;
+      color: var(--lighter);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--caramel2);
+    }
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 400px;
+      margin-bottom: 36px;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .btn-primary {
+      background: var(--caramel);
+      color: var(--lighter);
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+      box-shadow: 0 4px 20px rgba(139, 94, 60, 0.4);
+    }
+    .btn-primary:hover {
+      background: var(--caramel2);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(168, 118, 78, 0.5);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--light);
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 2px solid rgba(245, 230, 211, 0.3);
+      transition: border-color 0.3s, color 0.3s, transform 0.2s;
+    }
+    .btn-outline:hover {
+      border-color: var(--caramel2);
+      color: var(--caramel2);
+      transform: translateY(-3px);
+    }
+    .hero-right {
+      position: relative;
+      background: linear-gradient(135deg, #2c1810 0%, #4e2e1a 50%, #6b3d22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .hero-coffee-wrap {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .coffee-cup-icon {
+      font-size: 120px;
+      display: block;
+      animation: floatCup 4s ease-in-out infinite;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+    }
+    .steam-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: -10px;
+      height: 60px;
+    }
+    .steam {
+      width: 6px;
+      background: linear-gradient(to top, rgba(245,230,211,0.6), transparent);
+      border-radius: 50px;
+      animation: steam 2.5s ease-in-out infinite;
+    }
+    .steam:nth-child(2) { animation-delay: 0.4s; height: 45px; }
+    .steam:nth-child(3) { animation-delay: 0.8s; height: 55px; }
+    .hero-badge {
+      margin-top: 30px;
+      display: inline-block;
+      background: rgba(139,94,60,0.25);
+      border: 1px solid rgba(139,94,60,0.5);
+      backdrop-filter: blur(10px);
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: var(--caramel2);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .hero-decor {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.06;
+    }
+    .hero-decor-1 {
+      width: 400px; height: 400px;
+      border: 60px solid var(--caramel);
+      top: -100px; right: -100px;
+    }
+    .hero-decor-2 {
+      width: 250px; height: 250px;
+      border: 40px solid var(--caramel2);
+      bottom: 40px; left: 30px;
+    }
+
+    /* ─── SECTION BASE ────────────────────────────── */
+    section { padding: 100px 0; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .section-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--caramel2);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--lighter);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s, transform 0.7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── ABOUT ───────────────────────────────────── */
+    #despre {
+      background: linear-gradient(180deg, #2c1810 0%, #231208 100%);
+    }
+    .despre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .despre-foto {
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+    .despre-foto::after {
+      content: '📷 Interior';
+      position: absolute;
+      bottom: 20px; left: 20px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+    .despre-foto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mini-foto {
+      border-radius: 12px;
+      aspect-ratio: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-foto::after {
+      content: attr(data-label);
+      position: absolute;
+      bottom: 10px; left: 10px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 0.75rem;
+    }
+    .mf1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .mf2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .mf3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .mf4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+    .despre-content { }
+    .despre-content p {
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 20px;
+      font-size: 1rem;
+    }
+    .despre-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 40px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(245,230,211,0.1);
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Abril Fatface', serif;
+      font-size: 2.2rem;
+      color: var(--caramel2);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ─── MENIU CAFEA ─────────────────────────────── */
+    #meniu {
+      background: var(--bg);
+    }
+    .meniu-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .meniu-header .section-sub { margin: 0 auto; }
+    .meniu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .meniu-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(.22,.61,.36,1), box-shadow 0.35s;
+      cursor: default;
+      border: 1px solid rgba(139,94,60,0.1);
+    }
+    .meniu-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(139,94,60,0.12), transparent);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .meniu-card:hover { transform: translateY(-8px) rotateX(2deg); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+    .meniu-card:hover::before { opacity: 1; }
+    .meniu-card-icon { font-size: 2.4rem; margin-bottom: 16px; }
+    .meniu-card-name {
+      font-family: 'Abril Fatface', serif;
+      font-size: 1.3rem;
+      color: var(--lighter);
+      margin-bottom: 8px;
+    }
+    .meniu-card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .meniu-card-price {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .price-from {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .price-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--caramel2);
+    }
+    .price-ron { font-size: 0.85rem; color: var(--caramel); }
+
+    /* Shimmer effect */
+    .shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+      animation: shimmer 3s infinite;
+    }
+
+    /* ─── ATMOSFERA ───────────────────────────────── */
+    #atmosfera {
+      background: linear-gradient(180deg, #1a0a00 0%, #2c1810 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    #atmosfera::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(139,94,60,0.08) 0%, transparent 70%);
+    }
+    .atm-header { text-align: center; margin-bottom: 60px; }
+    .atm-header .section-sub { margin: 0 auto; }
+    .atm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .atm-card {
+      text-align: center;
+      padding: 48px 32px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(139,94,60,0.15);
+      border-radius: 20px;
+      transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    }
+    .atm-card:hover {
+      background: rgba(139,94,60,0.1);
+      border-color: rgba(139,94,60,0.4);
+      transform: translateY(-6px);
+    }
+    .atm-icon { font-size: 3rem; margin-bottom: 20px; display: block; }
+    .atm-title {
+      font-family: 'Abril Fatface', serif;
+      font-size: 1.3rem;
+      color: var(--lighter);
+      margin-bottom: 12px;
+    }
+    .atm-text {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ─── FOOD MENU ───────────────────────────────── */
+    #food {
+      background: var(--bg);
+    }
+    .food-header { text-align: center; margin-bottom: 60px; }
+    .food-header .section-sub { margin: 0 auto; }
+    .food-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .food-tab {
+      padding: 10px 24px;
+      border-radius: 50px;
+      border: 2px solid rgba(139,94,60,0.25);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 0.5px;
+    }
+    .food-tab:hover, .food-tab.active {
+      background: var(--caramel);
+      border-color: var(--caramel);
+      color: var(--lighter);
+    }
+    .food-panel { display: none; }
+    .food-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .food-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      background: var(--surface);
+      border-radius: 12px;
+      border-left: 3px solid var(--caramel);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .food-item:hover { transform: translateX(6px); box-shadow: -4px 8px 24px rgba(0,0,0,0.3); }
+    .food-info { flex: 1; }
+    .food-name {
+      font-weight: 700;
+      color: var(--lighter);
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+    .food-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .food-price {
+      font-weight: 800;
+      color: var(--caramel2);
+      font-size: 1.1rem;
+      white-space: nowrap;
+    }
+
+    /* ─── PROGRAM ─────────────────────────────────── */
+    #program {
+      background: linear-gradient(135deg, #1a0a00 0%, #2c1810 100%);
+    }
+    .program-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .program-foto {
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 5/4;
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+    .program-foto::after {
+      content: '📷 Terasa & Ambient';
+      position: absolute;
+      bottom: 20px; left: 20px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+    .schedule-list { list-style: none; }
+    .schedule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(245,230,211,0.08);
+    }
+    .schedule-item:last-child { border-bottom: none; }
+    .schedule-day {
+      font-weight: 600;
+      color: var(--lighter);
+      font-size: 1rem;
+    }
+    .schedule-day.today { color: var(--caramel2); }
+    .schedule-hours {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .schedule-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .badge-open { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-closed { background: rgba(239,68,68,0.15); color: #f87171; }
+
+    /* ─── REVIEWS ─────────────────────────────────── */
+    #recenzii {
+      background: var(--bg);
+    }
+    .reviews-header { text-align: center; margin-bottom: 60px; }
+    .reviews-header .section-sub { margin: 0 auto; }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .review-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 32px 28px;
+      border: 1px solid rgba(139,94,60,0.1);
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .review-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+    .review-stars { color: #fbbf24; font-size: 1.1rem; margin-bottom: 16px; letter-spacing: 2px; }
+    .review-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-style: italic;
+      margin-bottom: 24px;
+    }
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .review-avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--lighter);
+      flex-shrink: 0;
+    }
+    .av1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .av2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .av3 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+    .review-name { font-weight: 700; color: var(--lighter); font-size: 0.95rem; }
+    .review-date { font-size: 0.78rem; color: var(--text-muted); }
+    .review-quote {
+      position: absolute;
+      top: 20px; right: 24px;
+      font-size: 3rem;
+      color: rgba(139,94,60,0.15);
+      font-family: serif;
+      line-height: 1;
+    }
+
+    /* ─── CONTACT ─────────────────────────────────── */
+    #contact {
+      background: linear-gradient(180deg, #231208 0%, #1a0a00 100%);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+    }
+    .contact-info { }
+    .contact-item {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 32px;
+    }
+    .contact-icon {
+      width: 52px; height: 52px;
+      background: rgba(139,94,60,0.15);
+      border: 1px solid rgba(139,94,60,0.3);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .contact-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--caramel2);
+      margin-bottom: 4px;
+    }
+    .contact-val {
+      font-size: 1rem;
+      color: var(--lighter);
+      line-height: 1.5;
+    }
+    .map-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    /* ─── INSTAGRAM GRID ──────────────────────────── */
+    #galerie {
+      background: var(--bg);
+    }
+    .galerie-header { text-align: center; margin-bottom: 48px; }
+    .galerie-header .section-sub { margin: 0 auto; }
+    .insta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .insta-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .insta-cell:hover { transform: scale(1.03); z-index: 2; }
+    .insta-cell::after {
+      content: attr(data-label);
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: background 0.3s;
+      pointer-events: none;
+    }
+    .insta-cell:hover::after { background: rgba(0,0,0,0.45); }
+    .ig1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .ig2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .ig3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .ig4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+    .ig5 { background: linear-gradient(135deg, #fa709a, #fee140); }
+    .ig6 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+    .ig7 { background: linear-gradient(135deg, #fccb90, #d57eeb); }
+    .ig8 { background: linear-gradient(135deg, #a1c4fd, #c2e9fb); }
+    .ig9 { background: linear-gradient(135deg, #fd7743, #ffbe76); }
+
+    /* ─── FOOTER ──────────────────────────────────── */
+    footer {
+      background: #150800;
+      padding: 60px 0 30px;
+      border-top: 1px solid rgba(139,94,60,0.15);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 48px;
+    }
+    .footer-logo {
+      font-family: 'Abril Fatface', serif;
+      font-size: 2rem;
+      color: var(--lighter);
+      margin-bottom: 14px;
+    }
+    .footer-logo span { color: var(--caramel2); }
+    .footer-tagline {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 300px;
+      margin-bottom: 28px;
+    }
+    .footer-socials { display: flex; gap: 12px; }
+    .social-btn {
+      width: 40px; height: 40px;
+      background: rgba(139,94,60,0.15);
+      border: 1px solid rgba(139,94,60,0.25);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      text-decoration: none;
+    }
+    .social-btn:hover { background: var(--caramel); transform: translateY(-3px); }
+    .footer-col h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--caramel2);
+      margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.3s;
+    }
+    .footer-col a:hover { color: var(--caramel2); }
+    .footer-bottom {
+      padding-top: 28px;
+      border-top: 1px solid rgba(245,230,211,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-copy {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .footer-copy span { color: var(--caramel2); }
+
+    /* ─── ANIMATIONS ──────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatCup {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-18px); }
+    }
+    @keyframes steam {
+      0%   { transform: translateY(0) scaleX(1); opacity: 0.7; height: 40px; }
+      50%  { transform: translateY(-30px) scaleX(1.4); opacity: 0.4; }
+      100% { transform: translateY(-60px) scaleX(0.5); opacity: 0; height: 60px; }
+    }
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      100% { left: 200%; }
+    }
+    @keyframes borderRotate {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.2); opacity: 0.6; }
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 1024px) {
+      nav { padding: 18px 32px; }
+      nav.scrolled { padding: 12px 32px; }
+      .hero-left { padding: 140px 40px 70px; }
+      .despre-grid, .program-grid, .contact-grid { gap: 48px; }
+    }
+
+    @media (max-width: 860px) {
+      #hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { padding: 130px 32px 60px; }
+      .hero-left::after { display: none; }
+      .hero-right { min-height: 340px; }
+      .meniu-grid { grid-template-columns: 1fr 1fr; }
+      .atm-grid { grid-template-columns: 1fr 1fr; }
+      .reviews-grid { grid-template-columns: 1fr 1fr; }
+      .despre-grid { grid-template-columns: 1fr; }
+      .program-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .food-panel.active { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 16px 20px; top: 40px; }
+      nav.scrolled { padding: 10px 20px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 80px; left: 0; right: 0;
+        background: rgba(20,8,0,0.97);
+        padding: 32px 24px;
+        gap: 20px;
+        z-index: 8999;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      }
+      .hamburger { display: flex; }
+      .meniu-grid { grid-template-columns: 1fr; }
+      .atm-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-title { font-size: 2.4rem; }
+      .insta-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+      section { padding: 70px 0; }
+      .despre-stats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- DEMO BANNER -->
+<style>
+  @media (max-width: 600px) {
+    #demo-banner { padding: 8px 10px !important; font-size: 13px !important; }
+    #demo-banner .hide-on-mobile { display: none !important; }
+    #nav { top: 34px !important; }
+  }
+</style>
+<div id="demo-banner" style="
+  background: linear-gradient(135deg, #1e3a5f, #2563eb);
+  color: white;
+  text-align: center;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-family: sans-serif;
+  position: sticky;
+  top: 0;
+  z-index: 99999;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+">
+  🌐 <strong>Site demo</strong>
+  <span class="hide-on-mobile"> — Acesta este un exemplu de cum ar putea arăta site-ul afacerii dvs. &nbsp;|&nbsp; <span style="opacity:0.85;">Design personalizat · Livrat în 3-5 zile · Prețuri accesibile</span></span>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Bean<span>&</span>Story</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#despre">Despre</a></li>
+    <li><a href="#meniu">Meniu</a></li>
+    <li><a href="#food">Food</a></li>
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#recenzii">Recenzii</a></li>
+    <li><a href="#contact" class="nav-cta">Contactează-ne</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <p class="hero-tag">☕ Cafenea specialty · Cluj-Napoca</p>
+    <h1 class="hero-title">
+      Cafeaua ta de<br><em>dimineață</em> și<br>povești frumoase
+    </h1>
+    <p class="hero-sub">
+      Bean & Story este locul unde fiecare ceașcă spune o poveste.
+      Cafele de specialitate, atmosferă caldă și momente de care vei dori să-ți aduci aminte.
+    </p>
+    <div class="hero-btns">
+      <a href="#meniu" class="btn-primary">Explorează Meniul</a>
+      <a href="#contact" class="btn-outline">Găsește-ne</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-decor hero-decor-1"></div>
+    <div class="hero-decor hero-decor-2"></div>
+    <div class="hero-coffee-wrap">
+      <span class="coffee-cup-icon">☕</span>
+      <div class="steam-wrap">
+        <div class="steam" style="height:50px;"></div>
+        <div class="steam"></div>
+        <div class="steam"></div>
+      </div>
+      <div class="hero-badge">Specialty Coffee · Single Origin</div>
+    </div>
+  </div>
+</section>
+
+<!-- DESPRE -->
+<section id="despre">
+  <div class="container">
+    <div class="despre-grid reveal">
+      <div>
+        <div class="despre-foto-grid">
+          <div class="mini-foto mf1" data-label="📷 Intrare"></div>
+          <div class="mini-foto mf2" data-label="📷 Bar"></div>
+          <div class="mini-foto mf3" data-label="📷 Cafea"></div>
+          <div class="mini-foto mf4" data-label="📷 Echipă"></div>
+        </div>
+      </div>
+      <div class="despre-content">
+        <p class="section-tag">Povestea noastră</p>
+        <h2 class="section-title">O cafenea cu <em>suflet</em> în inima Clujului</h2>
+        <p>
+          Bean & Story s-a deschis în 2013 pe Strada Memorandumului cu o misiune simplă: să aducă cele mai bune cafele de specialitate din lume direct în ceașca clujeanului. Selecționăm boabe din ferme certificate din Etiopia, Colombia și Guatemala, prăjite în propriul atelier local.
+        </p>
+        <p>
+          Fiecare detaliu al cafenelei noastre — de la mobilierul vintage la muzica aleasă cu grijă — a fost gândit pentru a crea un spațiu în care timpul se scurge altfel. Vii pentru cafea, rămâi pentru povești.
+        </p>
+        <div class="despre-stats">
+          <div class="stat">
+            <span class="stat-num" data-target="11">0</span>
+            <span class="stat-label">Ani de activitate</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-target="18">0</span>
+            <span class="stat-label">Origini cafea</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-target="4800">0</span>
+            <span class="stat-label">Clienți lunari</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENIU CAFEA -->
+<section id="meniu">
+  <div class="container">
+    <div class="meniu-header reveal">
+      <p class="section-tag">Specialitățile noastre</p>
+      <h2 class="section-title">Meniu Cafea</h2>
+      <p class="section-sub">Fiecare băutură este preparată cu atenție la detalii, folosind boabe de specialitate prăjite local.</p>
+    </div>
+    <div class="meniu-grid">
+      <div class="meniu-card shimmer reveal">
+        <div class="meniu-card-icon">☕</div>
+        <div class="meniu-card-name">Espresso</div>
+        <div class="meniu-card-desc">Boabe single origin Etiopia Yirgacheffe, 18g, extracție precisă la 93°C. Echilibrat, cu note de fructe roșii și ciocolată.</div>
+        <div class="meniu-card-price">
+          <span class="price-from">De la</span>
+          <span class="price-val">10</span>
+          <span class="price-ron">RON</span>
+        </div>
+      </div>
+      <div class="meniu-card shimmer reveal">
+        <div class="meniu-card-icon">🥛</div>
+        <div class="meniu-card-name">Cappuccino</div>
+        <div class="meniu-card-desc">Espresso double shot cu lapte integral texturized artizanal. Latte art inclus la fiecare ceașcă.</div>
+        <div class="meniu-card-price">
+          <span class="price-from">De la</span>
+          <span class="price-val">16</span>
+          <span class="price-ron">RON</span>
+        </div>
+      </div>
+      <div class="meniu-card shimmer reveal">
+        <div class="meniu-card-icon">🍵</div>
+        <div class="meniu-card-name">Flat White</div>
+        <div class="meniu-card-desc">Ristretto dublu cu cantitate redusă de lapte și microfoam fin. Intensitate maximă, textură catifelată.</div>
+        <div class="meniu-card-price">
+          <span class="price-from">De la</span>
+          <span class="price-val">17</span>
+          <span class="price-ron">RON</span>
+        </div>
+      </div>
+      <div class="meniu-card shimmer reveal">
+        <div class="meniu-card-icon">🧊</div>
+        <div class="meniu-card-name">Cold Brew</div>
+        <div class="meniu-card-desc">Cafea extrasă la rece timp de 18 ore, servită cu gheață. Concentrat, ușor dulce, fără amăreală.</div>
+        <div class="meniu-card-price">
+          <span class="price-from">De la</span>
+          <span class="price-val">20</span>
+          <span class="price-ron">RON</span>
+        </div>
+      </div>
+      <div class="meniu-card shimmer reveal">
+        <div class="meniu-card-icon">✨</div>
+        <div class="meniu-card-name">Specialty Latte</div>
+        <div class="meniu-card-desc">Espresso + lapte de ovăz + sirop de lavandă sau caramel miso, servit cald sau cu gheață la alegere.</div>
+        <div class="meniu-card-price">
+          <span class="price-from">De la</span>
+          <span class="price-val">22</span>
+          <span class="price-ron">RON</span>
+        </div>
+      </div>
+      <div class="meniu-card shimmer reveal">
+        <div class="meniu-card-icon">🍫</div>
+        <div class="meniu-card-name">Mocha Signature</div>
+        <div class="meniu-card-desc">Espresso double + ciocolată belgiana 72% + lapte plin cu spumă catifelată. Rețeta noastră secretă din 2013.</div>
+        <div class="meniu-card-price">
+          <span class="price-from">De la</span>
+          <span class="price-val">24</span>
+          <span class="price-ron">RON</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATMOSFERA -->
+<section id="atmosfera">
+  <div class="container">
+    <div class="atm-header reveal">
+      <p class="section-tag">De ce Bean & Story</p>
+      <h2 class="section-title">Trei lucruri care ne definesc</h2>
+      <p class="section-sub">Nu suntem o cafenea oarecare. Suntem un spațiu creat cu intenție, pentru oameni care apreciază calitatea.</p>
+    </div>
+    <div class="atm-grid">
+      <div class="atm-card reveal">
+        <span class="atm-icon">🌍</span>
+        <div class="atm-title">Origine controlată</div>
+        <p class="atm-text">Fiecare lot de boabe are trasabilitate completă — știm ferma, fermierii și altitudinea la care au crescut. Prăjim local, în propriul atelier din Mărăști.</p>
+      </div>
+      <div class="atm-card reveal">
+        <span class="atm-icon">🎨</span>
+        <div class="atm-title">Spațiu creativ</div>
+        <p class="atm-text">Pereții noștri găzduiesc artiști locali, iar seara organizăm sesiuni de lectură, jam-uri muzicale și workshopuri de latte art deschise oricui.</p>
+      </div>
+      <div class="atm-card reveal">
+        <span class="atm-icon">🌿</span>
+        <div class="atm-title">Sustenabilitate</div>
+        <p class="atm-text">Pahare compostabile, lapte de la ferme locale, zaț de cafea donat grădinilor urbane. Facem mici alegeri bune în fiecare zi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD MENU -->
+<section id="food">
+  <div class="container">
+    <div class="food-header reveal">
+      <p class="section-tag">Și mai mult</p>
+      <h2 class="section-title">Meniu Culinar</h2>
+      <p class="section-sub">Cafeaua e mai bună cu ceva delicios alături. Gătim zilnic cu ingrediente proaspete de la producători locali.</p>
+    </div>
+    <div class="food-tabs reveal">
+      <button class="food-tab active" data-tab="mic-dejun">Mic Dejun</button>
+      <button class="food-tab" data-tab="pranz">Prânz</button>
+      <button class="food-tab" data-tab="dulciuri">Dulciuri</button>
+    </div>
+    <div class="food-panel active" id="tab-mic-dejun">
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Avocado Toast</div>
+          <div class="food-desc">Pâine de secară cu avocado, ou poșat, roșii cherry și semințe de cânepă</div>
+        </div>
+        <div class="food-price">32 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Granola Bowl</div>
+          <div class="food-desc">Granola artizanală cu iaurt grecesc, fructe de sezon și miere bio</div>
+        </div>
+        <div class="food-price">28 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Omelette Florentin</div>
+          <div class="food-desc">Omletă cu spanac, brânză de capră, roșii uscate și ierburi proaspete</div>
+        </div>
+        <div class="food-price">35 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Croissant cu Unt</div>
+          <div class="food-desc">Croissant franțuzesc din unt, crocant, servit cu gem artizanal de sezon</div>
+        </div>
+        <div class="food-price">18 RON</div>
+      </div>
+    </div>
+    <div class="food-panel" id="tab-pranz">
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Sandwich Club</div>
+          <div class="food-desc">Pâine toast, pui la grătar, bacon, salată verde, roșii, sos aioli</div>
+        </div>
+        <div class="food-price">38 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Supă de linte roșie</div>
+          <div class="food-desc">Supă cremă cu linte roșie, nucă de cocos, ghimbir și pâine integrală</div>
+        </div>
+        <div class="food-price">26 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Wrap Mediteranean</div>
+          <div class="food-desc">Tortilla integrală cu hummus, legume la grătar, feta și rucola</div>
+        </div>
+        <div class="food-price">34 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Quiche cu Somon</div>
+          <div class="food-desc">Quiche din aluat fraged cu somon afumat, smântână și mărar</div>
+        </div>
+        <div class="food-price">42 RON</div>
+      </div>
+    </div>
+    <div class="food-panel" id="tab-dulciuri">
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Tarta cu Fructe</div>
+          <div class="food-desc">Aluat fraged cu cremă de vanilie și fructe proaspete de sezon</div>
+        </div>
+        <div class="food-price">24 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Brownie Signature</div>
+          <div class="food-desc">Brownie cu ciocolată 70%, nucă de pecan și fleur de sel, servit cald</div>
+        </div>
+        <div class="food-price">22 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Cheesecake Lemon</div>
+          <div class="food-desc">Cheesecake cremos cu lemon curd, biscuiți digestivi și zest de lămâie</div>
+        </div>
+        <div class="food-price">26 RON</div>
+      </div>
+      <div class="food-item reveal">
+        <div class="food-info">
+          <div class="food-name">Cinnamon Roll</div>
+          <div class="food-desc">Rulou cu scorțișoară și glazură de cremă cheese, copt în fiecare dimineață</div>
+        </div>
+        <div class="food-price">19 RON</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERIE -->
+<section id="galerie">
+  <div class="container">
+    <div class="galerie-header reveal">
+      <p class="section-tag">Instagram</p>
+      <h2 class="section-title">Momente din cafenea</h2>
+      <p class="section-sub">Urmărește-ne pe Instagram @beanstory.cluj pentru inspirație zilnică și oferte exclusive.</p>
+    </div>
+    <div class="insta-grid reveal">
+      <div class="insta-cell ig1" data-label="📷 Latte Art"></div>
+      <div class="insta-cell ig2" data-label="📷 Cappuccino"></div>
+      <div class="insta-cell ig3" data-label="📷 Cold Brew"></div>
+      <div class="insta-cell ig4" data-label="📷 Grădina"></div>
+      <div class="insta-cell ig5" data-label="📷 Croissant"></div>
+      <div class="insta-cell ig6" data-label="📷 Interior"></div>
+      <div class="insta-cell ig7" data-label="📷 Echipă"></div>
+      <div class="insta-cell ig8" data-label="📷 Seara"></div>
+      <div class="insta-cell ig9" data-label="📷 Specialty"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAM -->
+<section id="program">
+  <div class="container">
+    <div class="program-grid reveal">
+      <div class="program-foto"></div>
+      <div>
+        <p class="section-tag">Vino să ne vizitezi</p>
+        <h2 class="section-title">Program de funcționare</h2>
+        <p class="section-sub" style="margin-bottom:36px;">
+          Ne găsești pe Strada Memorandumului 14, în centrul Clujului. Parcare disponibilă în zona Piața Unirii.
+        </p>
+        <ul class="schedule-list">
+          <li class="schedule-item">
+            <span class="schedule-day">Luni – Vineri</span>
+            <span class="schedule-hours">08:00 – 22:00</span>
+            <span class="schedule-badge badge-open">Deschis</span>
+          </li>
+          <li class="schedule-item">
+            <span class="schedule-day">Sâmbătă</span>
+            <span class="schedule-hours">09:00 – 23:00</span>
+            <span class="schedule-badge badge-open">Deschis</span>
+          </li>
+          <li class="schedule-item">
+            <span class="schedule-day">Duminică</span>
+            <span class="schedule-hours">10:00 – 21:00</span>
+            <span class="schedule-badge badge-open">Deschis</span>
+          </li>
+          <li class="schedule-item">
+            <span class="schedule-day">Sărbători legale</span>
+            <span class="schedule-hours">10:00 – 20:00</span>
+            <span class="schedule-badge badge-open">Deschis</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENZII -->
+<section id="recenzii">
+  <div class="container">
+    <div class="reviews-header reveal">
+      <p class="section-tag">Ce spun clienții noștri</p>
+      <h2 class="section-title">Recenzii</h2>
+      <p class="section-sub">Peste 4.9 stele din 5 pe Google. Cuvintele lor ne motivează în fiecare zi.</p>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card reveal">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-quote">"</div>
+        <p class="review-text">Cea mai bună cafenea de specialty din Cluj, fără discuție. Flatwhite-ul de aici e pur și simplu altceva — cremos, intens, fără amăreală. Vin de trei ori pe săptămână și n-am dat niciodată greș.</p>
+        <div class="review-author">
+          <div class="review-avatar av1">AM</div>
+          <div>
+            <div class="review-name">Alexandru Moldovan</div>
+            <div class="review-date">Ianuarie 2026 · Client fidel</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-quote">"</div>
+        <p class="review-text">Atmosfera este absolut minunată. Am venit pentru prima dată cu o prietenă și am stat trei ore fără să ne dăm seama. Muzica, lumina, oamenii — totul creează o energie unică. Granola bowl-ul e de vis!</p>
+        <div class="review-author">
+          <div class="review-avatar av2">IC</div>
+          <div>
+            <div class="review-name">Ioana Constantin</div>
+            <div class="review-date">Februarie 2026 · Google Review</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-quote">"</div>
+        <p class="review-text">Ca freelancer, lucrez de aici aproape zilnic. WiFi rapid, prize la fiecare masă, personal discret și prietenos. Cold brew-ul de 18 ore e motivul real pentru care nu lucrez de acasă. Recomand cu toată inima.</p>
+        <div class="review-author">
+          <div class="review-avatar av3">RP</div>
+          <div>
+            <div class="review-name">Radu Pop</div>
+            <div class="review-date">Martie 2026 · Client zilnic</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT + MAP -->
+<section id="contact">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:60px;" class="reveal">
+      <p class="section-tag">Contactează-ne</p>
+      <h2 class="section-title">Vino să ne cunoști</h2>
+      <p class="section-sub" style="margin:0 auto;">Avem mereu loc pentru tine și pentru o cafea bună. Rezervările pentru grupuri se fac telefonic.</p>
+    </div>
+    <div class="contact-grid reveal">
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Adresă</div>
+            <div class="contact-val">Str. Memorandumului 14<br>Cluj-Napoca, 400114</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Telefon</div>
+            <div class="contact-val">+40 742 381 904</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val">contact@beanstory.ro</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">⏰</div>
+          <div>
+            <div class="contact-label">Program azi</div>
+            <div class="contact-val">Luni – Vineri: 08:00 – 22:00</div>
+          </div>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <iframe
+          src="https://www.google.com/maps?q=46.7712,23.6236&z=15&output=embed"
+          width="100%" height="380" style="border:0;border-radius:16px;"
+          allowfullscreen="" loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">Bean<span>&</span>Story</div>
+        <p class="footer-tagline">Specialty coffee în inima Clujului. Venim din 2013 cu pasiune pentru cafea autentică, spații primitoare și comunitate.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn" title="Instagram">📸</a>
+          <a href="#" class="social-btn" title="Facebook">📘</a>
+          <a href="#" class="social-btn" title="TikTok">🎵</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navigare</h4>
+        <ul>
+          <li><a href="#despre">Despre noi</a></li>
+          <li><a href="#meniu">Meniu cafea</a></li>
+          <li><a href="#food">Meniu food</a></li>
+          <li><a href="#galerie">Galerie</a></li>
+          <li><a href="#recenzii">Recenzii</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul>
+          <li><a href="#">Politica de confidențialitate</a></li>
+          <li><a href="#">Termeni și condiții</a></li>
+          <li><a href="#">WiFi: beanstory_guest</a></li>
+          <li><a href="#">Rezervări grupuri</a></li>
+          <li><a href="#">Cafea în abonament</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2024 <span>Bean & Story</span> · Str. Memorandumului 14, Cluj-Napoca · Toate drepturile rezervate</p>
+      <p class="footer-copy" style="opacity:0.5;font-size:0.78rem;">🌐 Site demo generat automat</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // NAV scroll behavior
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+
+  // Food tabs
+  document.querySelectorAll('.food-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.food-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.food-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // IntersectionObserver for scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Stagger children if .meniu-grid, .atm-grid etc
+        const children = entry.target.querySelectorAll('.reveal');
+        children.forEach((child, i) => {
+          setTimeout(() => child.classList.add('visible'), i * 100);
+        });
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCount(el, target, duration = 1600) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { start = target; clearInterval(timer); }
+      el.textContent = Math.floor(start).toLocaleString('ro-RO');
+    }, 16);
+  }
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        animateCount(el, parseInt(el.dataset.target));
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+</script>
+</body>
+</html>
